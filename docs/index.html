@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agent Memory — Documentação do Projeto</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-bg: #1a1a2e;
+      --accent: #6c63ff;
+      --accent-dark: #574fd6;
+      --bg: #f7f8fc;
+      --surface: #ffffff;
+      --border: #e8eaf0;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --sidebar-w: 240px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 16px;
+      z-index: 100;
+    }
+
+    .sidebar-brand { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+    .sidebar-sub   { color: var(--accent); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; margin-bottom: 28px; }
+
+    .nav-label {
+      color: #4a5568;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 0 8px;
+      margin: 20px 0 8px;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 6px;
+      color: #8892b0;
+      text-decoration: none;
+      font-size: 13px;
+      transition: all .15s;
+      margin-bottom: 1px;
+      line-height: 1.4;
+    }
+    .nav-link:hover { background: #252545; color: #ccd6f6; }
+    .nav-link.active { background: #252545; color: #ccd6f6; border-left: 3px solid var(--accent); padding-left: 7px; }
+
+    /* ── Content ── */
+    .content { margin-left: var(--sidebar-w); flex: 1; }
+
+    /* ── Hero ── */
+    .hero {
+      background: var(--sidebar-bg);
+      color: white;
+      padding: 60px 60px 52px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108,99,255,.2);
+      color: #a5b4fc;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(108,99,255,.3);
+    }
+
+    .hero h1 { font-size: 44px; font-weight: 800; margin-bottom: 14px; line-height: 1.15; }
+    .hero h1 span { color: var(--accent); }
+    .hero-lead { font-size: 17px; color: #8892b0; max-width: 620px; margin-bottom: 28px; line-height: 1.65; }
+
+    .hero-meta { display: flex; gap: 24px; font-size: 13px; color: #4a5568; flex-wrap: wrap; }
+    .hero-meta a { color: var(--accent); text-decoration: none; }
+    .hero-meta a:hover { text-decoration: underline; }
+
+    /* ── Sections ── */
+    section {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 64px 60px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-badge {
+      display: inline-block;
+      background: rgba(108,99,255,.1);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    section h2 { font-size: 30px; font-weight: 700; margin-bottom: 10px; line-height: 1.3; }
+    .lead      { font-size: 17px; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+    section h3 { font-size: 20px; font-weight: 600; margin: 36px 0 12px; }
+    section p  { margin-bottom: 16px; color: #374151; }
+    section ul, section ol { margin: 12px 0 20px 24px; color: #374151; }
+    section li { margin-bottom: 6px; }
+    code { font-family: 'Fira Mono', monospace; background: #f0f1f6; padding: 1px 5px; border-radius: 4px; font-size: .9em; color: #4c1d95; }
+
+    /* ── Callouts ── */
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: rgba(108,99,255,.05);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 24px 0;
+      font-size: 15px;
+      color: #374151;
+    }
+    .callout strong { color: var(--accent); }
+    .callout.info  { border-color: #3b82f6; background: rgba(59,130,246,.05); }
+    .callout.info strong { color: #2563eb; }
+    .callout.tip   { border-color: #10b981; background: rgba(16,185,129,.05); }
+    .callout.tip strong { color: #059669; }
+
+    /* ── Diagrams ── */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      margin: 28px 0;
+      overflow-x: auto;
+    }
+    .diagram-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    /* Flow */
+    .flow { display: flex; flex-direction: column; align-items: center; }
+    .flow-box {
+      background: #f4f6fb;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      min-width: 240px;
+    }
+    .flow-box.accent { background: var(--accent); color: white; border-color: var(--accent); }
+    .flow-box.dark   { background: var(--sidebar-bg); color: white; border-color: var(--sidebar-bg); }
+    .flow-box.green  { background: rgba(16,185,129,.1); border-color: #10b981; color: #065f46; }
+    .flow-arrow { color: #9ca3af; font-size: 20px; padding: 2px; line-height: 1; }
+    .flow-label { font-size: 12px; color: var(--muted); text-align: center; margin: 3px 0 6px; font-style: italic; }
+    .flow-sep   { border: none; border-top: 2px dashed var(--border); width: 100%; margin: 12px 0; }
+
+    .flow-branch { display: flex; gap: 16px; align-items: flex-start; justify-content: center; margin-top: 8px; }
+    .flow-branch-col { display: flex; flex-direction: column; align-items: center; }
+
+    /* Memory grid */
+    .memory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .memory-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .memory-card.implemented { border-color: var(--accent); }
+    .mc-icon  { font-size: 28px; margin-bottom: 10px; }
+    .mc-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .mc-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .mc-desc  { font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .mc-tag   { display: inline-block; font-size: 11px; background: var(--accent); color: white; border-radius: 4px; padding: 2px 8px; margin-top: 12px; }
+
+    /* Advisor chain */
+    .advisor-chain { display: flex; flex-direction: column; }
+    .advisor-step  { display: flex; align-items: flex-start; gap: 16px; }
+    .advisor-step-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .advisor-order {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .advisor-line  { width: 2px; flex: 1; background: var(--border); min-height: 24px; margin: 4px 0; }
+    .advisor-content {
+      background: #f4f6fb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 8px;
+      flex: 1;
+    }
+    .advisor-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .advisor-desc { font-size: 13px; color: var(--muted); }
+
+    /* DB schema */
+    .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+    .db-table { background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .db-table-header { background: var(--sidebar-bg); color: white; padding: 8px 14px; font-size: 13px; font-weight: 600; font-family: monospace; }
+    .db-table-body   { padding: 10px 14px; }
+    .db-col { font-size: 12px; font-family: monospace; padding: 3px 0; color: #374151; display: flex; gap: 6px; align-items: center; }
+    .col-name { color: var(--text); font-weight: 500; }
+    .col-type { color: var(--muted); }
+    .col-pk   { color: #f59e0b; font-size: 10px; font-weight: 700; }
+    .col-vec  { color: var(--accent); font-weight: 700; }
+
+    /* Embeddings diagram */
+    .embed-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-family: monospace; flex-wrap: wrap; }
+    .embed-text { background: #f4f6fb; border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 13px; min-width: 200px; }
+    .embed-arrow { color: var(--muted); font-size: 18px; }
+    .embed-vec  { background: rgba(108,99,255,.08); border: 1px solid rgba(108,99,255,.2); border-radius: 6px; padding: 7px 12px; color: var(--accent); font-size: 12px; }
+    .embed-note { font-size: 12px; color: var(--muted); font-family: sans-serif; }
+    .embed-sep  { border: none; border-top: 1px dashed var(--border); margin: 14px 0; }
+
+    /* Compare table */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0; }
+    .compare-table th { background: var(--sidebar-bg); color: white; padding: 10px 14px; text-align: left; font-weight: 600; }
+    .compare-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: #374151; }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table tr:nth-child(even) td { background: #f9fafb; }
+
+    /* Tech cards */
+    .tech-stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+    .tech-card  { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 20px; }
+    .tc-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .tc-role { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+    .tc-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    /* Collapsible code */
+    details {
+      margin: 20px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    details summary {
+      padding: 12px 16px;
+      background: #f4f6fb;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::before { content: '▶'; font-size: 10px; transition: transform .2s; }
+    details[open] summary::before { transform: rotate(90deg); }
+    details pre { margin: 0; max-height: 460px; overflow-y: auto; }
+    details pre code { font-size: 13px; line-height: 1.55; border-radius: 0 !important; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2d2d4e; border-radius: 3px; }
+
+    footer { text-align: center; padding: 40px; color: #9ca3af; font-size: 13px; border-top: 1px solid var(--border); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .content { margin-left: 0; }
+      section  { padding: 40px 24px; }
+      .hero    { padding: 40px 24px; }
+      .hero h1 { font-size: 32px; }
+      .memory-grid { grid-template-columns: 1fr; }
+      .db-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">AI Agent Memory</div>
+    <div class="sidebar-sub">Documentação</div>
+
+    <div class="nav-label">Conceitos</div>
+    <a class="nav-link" href="#intro">Por que memória?</a>
+    <a class="nav-link" href="#fundamentos">Embeddings &amp; Vector DB</a>
+
+    <div class="nav-label">Seções do curso</div>
+    <a class="nav-link" href="#secao-1-2">Seções 1–2 · Chat Básico</a>
+    <a class="nav-link" href="#secao-3">Seção 3 · Infraestrutura</a>
+    <a class="nav-link" href="#secao-4">Seção 4 · Persona Memory</a>
+    <a class="nav-link" href="#secao-5">Seção 5 · Episodic Memory</a>
+    <a class="nav-link" href="#secao-6">Seção 6 · Semantic Memory</a>
+    <a class="nav-link" href="#secao-7">Seção 7 · Pipeline Completo</a>
+
+    <div class="nav-label">Referência</div>
+    <a class="nav-link" href="#escolhas">Escolhas técnicas</a>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="content">
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-badge">
+        <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
+        Proof of Concept · Spring Boot + Spring AI
+      </div>
+      <h1>AI Agent <span>Memory</span></h1>
+      <p class="hero-lead">
+        Como construir um agente que lembra quem você é — implementando três tipos de memória de longo prazo com Spring Boot, DeepSeek e pgvector.
+      </p>
+      <div class="hero-meta">
+        <span>⏱ ~35 min de leitura</span>
+        <span>🔗 <a href="https://github.com/RogerioProgramador/poc_agent_memory" target="_blank">github.com/…/poc_agent_memory</a></span>
+        <span>☕ Java 17 · Spring AI 1.0.0</span>
+      </div>
+    </header>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Introdução
+    ══════════════════════════════════════════ -->
+    <section id="intro">
+      <span class="section-badge">Introdução</span>
+      <h2>Por que agentes precisam de memória?</h2>
+      <p class="lead">
+        LLMs são <em>stateless</em> por natureza. Cada chamada à API começa do zero — o modelo não sabe quem você é, o que disse na conversa anterior, nem o que aprendeu sobre você nas últimas cem sessões.
+      </p>
+
+      <p>
+        Isso não é um bug — é uma característica de design. Mas quando queremos construir um <strong>agente</strong> que realmente <em>conhece</em> o usuário, essa ausência de memória se torna um problema sério.
+      </p>
+
+      <p>
+        O modelo <strong>CoALA (Cognitive Architectures for Language Agents)</strong> descreve quatro tipos de memória que um agente bem projetado precisa ter — inspirados nos mesmos tipos que a memória humana usa:
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Os 4 tipos de memória — Modelo CoALA</div>
+        <div class="memory-grid">
+
+          <div class="memory-card">
+            <div class="mc-icon">⚡</div>
+            <div class="mc-label">Working Memory</div>
+            <div class="mc-title">Memória de Trabalho</div>
+            <div class="mc-desc">A janela de contexto atual. Temporária — desaparece ao final da sessão. É a "RAM" do agente: rápida, limitada, efêmera.</div>
+            <div class="mc-tag" style="background:#4b5563;">neste projeto: últimas 4 mensagens</div>
+          </div>
+
+          <div class="memory-card implemented">
+            <div class="mc-icon">📚</div>
+            <div class="mc-label">Semantic Memory</div>
+            <div class="mc-title">Memória Semântica</div>
+            <div class="mc-desc">Fatos e conhecimentos aprendidos ao longo do tempo. Ex: "usuário prefere respostas curtas", "é vegetariano", "usa IntelliJ".</div>
+            <div class="mc-tag">Seção 6 · tabela semantic_memory</div>
+          </div>
+
+          <div class="memory-card">
+            <div class="mc-icon">🛠️</div>
+            <div class="mc-label">Procedural Memory</div>
+            <div class="mc-title">Memória Procedural</div>
+            <div class="mc-desc">Como o agente executa tarefas — skills e instruções. Hoje representado por arquivos como <code>CLAUDE.md</code> ou skills em Markdown.</div>
+            <div class="mc-tag" style="background:#6b7280;">não implementado neste POC</div>
+          </div>
+
+          <div class="memory-card implemented">
+            <div class="mc-icon">📖</div>
+            <div class="mc-label">Episodic Memory</div>
+            <div class="mc-title">Memória Episódica</div>
+            <div class="mc-desc">Experiências e conversas passadas. O agente lembra "da última vez que o usuário planejou uma viagem ao Japão com budget de R$15k".</div>
+            <div class="mc-tag">Seção 5 · tabela conversation_summary</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Sobre a Persona Memory:</strong> este curso adiciona um quarto tipo prático — a <em>Persona Memory</em> — que não aparece explicitamente no CoALA mas é um subconjunto especializado da memória semântica: características <em>estáveis</em> do perfil do usuário armazenadas como pares chave/valor (ex: <code>idioma: pt-BR</code>, <code>dieta: vegetariana</code>).
+      </div>
+
+      <h3>A analogia com a memória humana</h3>
+      <p>
+        Pense em como você aprende sobre uma pessoa ao longo do tempo. Você se lembra de episódios específicos ("a viagem que fizemos juntos"), de fatos gerais ("ela é alérgica a amendoim") e de traços de personalidade ("prefere mensagens diretas"). Você não precisa ser lembrado de tudo isso toda vez que a encontra — você simplesmente <em>sabe</em>.
+      </p>
+      <p>
+        Para um agente de IA, o desafio é que <strong>esquecer é um problema de engenharia</strong>. Precisamos decidir explicitamente o que guardar, onde guardar e como recuperar apenas o que é relevante — sem sobrecarregar o prompt com memórias desnecessárias.
+      </p>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Fundamentos
+    ══════════════════════════════════════════ -->
+    <section id="fundamentos">
+      <span class="section-badge">Fundamentos</span>
+      <h2>Embeddings e Busca Vetorial</h2>
+      <p class="lead">
+        Para recuperar memórias relevantes, precisamos de busca por <em>similaridade semântica</em> — não por palavras exatas. Isso é possível com embeddings e bancos vetoriais.
+      </p>
+
+      <h3>O Semantic Gap</h3>
+      <p>
+        Imagine que você quer encontrar todas as fotos "tranquilas e de natureza" na sua galeria. Um banco de dados tradicional procura por metadados exatos — nome do arquivo, data, tags. Mas "tranquilidade" não está em nenhuma coluna.
+      </p>
+      <p>
+        Esse é o <strong>Semantic Gap</strong>: algo que faz sentido para humanos não necessariamente faz sentido para o computador quando armazenado como dado estruturado.
+      </p>
+
+      <div class="callout info">
+        <strong>No contexto de memória de agentes:</strong> se o usuário pergunta "tem sugestão de restaurante?", queremos recuperar memórias onde ele disse "sou vegetariano" ou "gosto de culinária japonesa" — mesmo sem usar as mesmas palavras.
+      </div>
+
+      <h3>A solução: Vector Embeddings</h3>
+      <p>
+        Um <strong>embedding</strong> é um vetor de números que representa o <em>significado semântico</em> de um conteúdo. Textos com significado similar geram vetores matematicamente próximos no espaço vetorial.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Como embeddings capturam significado</div>
+        <div class="embed-row">
+          <div class="embed-text">"Adoro viajar pela Europa"</div>
+          <div class="embed-arrow">→</div>
+          <div class="embed-vec">[0.12, -0.87, 0.44, 0.31, ...]</div>
+          <div class="embed-note">← próximos entre si</div>
+        </div>
+        <div class="embed-row">
+          <div class="embed-text">"Gosto muito de turismo"</div>
+          <div class="embed-arrow">→</div>
+          <div class="embed-vec">[0.14, -0.81, 0.41, 0.28, ...]</div>
+        </div>
+        <hr class="embed-sep">
+        <div class="embed-row">
+          <div class="embed-text">"Planilha de orçamento Q2"</div>
+          <div class="embed-arrow">→</div>
+          <div class="embed-vec">[0.98, 0.22, -0.67, 0.05, ...]</div>
+          <div class="embed-note">← distante dos anteriores</div>
+        </div>
+      </div>
+
+      <p>
+        Neste projeto usamos o modelo <strong>nomic-embed-text</strong> via Ollama, que gera vetores de <strong>768 dimensões</strong>. Esses vetores são armazenados no PostgreSQL usando a extensão <strong>pgvector</strong>, que permite consultas de similaridade diretamente em SQL com o operador <code>&lt;-&gt;</code>.
+      </p>
+
+      <details>
+        <summary>Ver exemplo de consulta pgvector</summary>
+        <pre><code class="language-sql">-- Busca os 3 resumos de conversas mais similares ao embedding da pergunta atual
+SELECT conversation_id, user_id, summary
+FROM conversation_summary
+WHERE user_id = :userId
+ORDER BY embedding &lt;-&gt; :embedding::vector
+LIMIT 3;</code></pre>
+      </details>
+
+      <div class="callout tip">
+        <strong>Por que pgvector e não Pinecone, Weaviate ou Qdrant?</strong> Para um POC educacional, manter tudo no mesmo PostgreSQL elimina uma dependência externa, simplifica o setup e permite entender o funcionamento sem a "caixa preta" de um serviço de vector DB dedicado.
+      </div>
+
+      <h3>Embedding model: nomic-embed-text via Ollama</h3>
+      <p>O DeepSeek — nosso LLM de chat — não oferece endpoint de embeddings. As alternativas avaliadas foram:</p>
+
+      <table class="compare-table">
+        <thead>
+          <tr><th>Opção</th><th>Custo</th><th>Dimensões</th><th>Escolha</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>OpenAI text-embedding-ada-002</td><td>Pago (por token)</td><td>1536</td><td>❌</td></tr>
+          <tr><td><strong>Ollama nomic-embed-text</strong></td><td><strong>Grátis, local</strong></td><td><strong>768</strong></td><td>✅</td></tr>
+          <tr><td>Qwen2 via API externa</td><td>Varia</td><td>Varia</td><td>❌</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        O Ollama expõe uma API <strong>compatível com OpenAI</strong> em <code>localhost:11434</code>. Basta apontar o <code>base-url</code> no <code>application.yaml</code> — nenhuma mudança de código necessária.
+      </p>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Seções 1–2
+    ══════════════════════════════════════════ -->
+    <section id="secao-1-2">
+      <span class="section-badge">Seções 1 e 2</span>
+      <h2>O Chat Básico</h2>
+      <p class="lead">
+        As seções iniciais constroem a base: um endpoint de chat com Spring AI que mantém histórico de conversas em banco de dados.
+      </p>
+
+      <h3>O que foi construído</h3>
+      <ul>
+        <li>Endpoint <code>POST /api/chat</code> recebendo <code>{ message, conversationId }</code></li>
+        <li>Criação automática de nova conversa quando <code>conversationId</code> é nulo</li>
+        <li>As últimas <strong>4 mensagens</strong> da conversa são enviadas ao LLM em cada request (janela de contexto controlada)</li>
+        <li>Endpoints de consulta: <code>GET /api/conversations</code> e <code>GET /api/conversations/{id}/messages</code></li>
+      </ul>
+
+      <div class="diagram">
+        <div class="diagram-title">Fluxo de uma requisição — seções 1 e 2</div>
+        <div class="flow">
+          <div class="flow-box dark">POST /api/chat</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">ChatController → ChatService</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box">Busca as últimas 4 mensagens da conversa</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">ChatClient (Spring AI) → Advisor pipeline</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box dark">DeepSeek API (deepseek-chat)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box green">Salva resposta → retorna ao usuário ✓</div>
+        </div>
+      </div>
+
+      <h3>Schema do banco — tabelas de conversa</h3>
+
+      <div class="diagram">
+        <div class="diagram-title">Criadas na migração V2 (V1 habilita a extensão vector)</div>
+        <div class="db-grid">
+          <div class="db-table">
+            <div class="db-table-header">conversations</div>
+            <div class="db-table-body">
+              <div class="db-col"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-pk">PK</span></div>
+              <div class="db-col"><span class="col-name">user_id</span><span class="col-type">VARCHAR</span></div>
+              <div class="db-col"><span class="col-name">created_at</span><span class="col-type">TIMESTAMP</span></div>
+            </div>
+          </div>
+          <div class="db-table">
+            <div class="db-table-header">chat_messages</div>
+            <div class="db-table-body">
+              <div class="db-col"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-pk">PK</span></div>
+              <div class="db-col"><span class="col-name">conversation_id</span><span class="col-type">UUID</span></div>
+              <div class="db-col"><span class="col-name">role</span><span class="col-type">VARCHAR</span></div>
+              <div class="db-col"><span class="col-name">content</span><span class="col-type">TEXT</span></div>
+              <div class="db-col"><span class="col-name">created_at</span><span class="col-type">TIMESTAMP</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Ver código real — núcleo do ChatService.java</summary>
+        <pre><code class="language-java">public ChatResponse getResponse(ChatRequest chatRequest) {
+    UUID conversationId = chatRequest.getConversationId();
+    String userId = "john.doe";
+
+    if (conversationId == null) {
+        conversationId = conversationService.createConversation(userId);
+    }
+
+    saveChatMessage(conversationId, "USER", chatRequest.getMessage());
+
+    // Monta o prompt com as últimas 4 mensagens
+    List&lt;ChatMessage&gt; messages = fetchRecentMessages(conversationId);
+    List&lt;Message&gt; promptMessages = new ArrayList&lt;&gt;();
+    for (ChatMessage msg : messages) {
+        if ("USER".equals(msg.getRole())) {
+            promptMessages.add(new UserMessage(msg.getContent()));
+        } else {
+            promptMessages.add(new AssistantMessage(msg.getContent()));
+        }
+    }
+
+    String aiResponse = chatClient.prompt(new Prompt(promptMessages))
+            .advisors(advisor -&gt; advisor.param("userId", userId))
+            .advisors(personaAdvisor, summaryAdvisor, semanticFactAdvisor, finalPromptAdvisor)
+            .call()
+            .content();
+
+    saveChatMessage(conversationId, "ASSISTANT", aiResponse);
+    eventPublisher.publishEvent(new ChatCompletedEvent(conversationId, userId));
+
+    return new ChatResponse(conversationId, aiResponse);
+}</code></pre>
+      </details>
+
+      <div class="callout">
+        <strong>O advisor pipeline já está aqui:</strong> mesmo nas seções 1 e 2, o <code>ChatService</code> já chama <code>.advisors(...)</code> antes de enviar ao LLM. Cada advisor é uma etapa de interceptação que pode modificar o request — é onde as memórias serão injetadas nas seções seguintes.
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Seção 3
+    ══════════════════════════════════════════ -->
+    <section id="secao-3">
+      <span class="section-badge">Seção 3</span>
+      <h2>Infraestrutura</h2>
+      <p class="lead">
+        A seção 3 configura a base de dados com suporte a vetores — o ingrediente que torna possível a busca por similaridade semântica nas próximas seções.
+      </p>
+
+      <h3>PostgreSQL + pgvector via Docker</h3>
+      <p>
+        A extensão <strong>pgvector</strong> adiciona ao PostgreSQL um tipo de coluna <code>VECTOR(n)</code> e operadores de similaridade. Com ela, um banco relacional convencional vira um vector database — sem precisar de nenhum serviço externo.
+      </p>
+
+      <details>
+        <summary>Ver docker-compose.yml</summary>
+        <pre><code class="language-yaml">services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_memory
+    ports:
+      - "5433:5432"   # 5433 no host para não conflitar com PostgreSQL local
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:</code></pre>
+      </details>
+
+      <h3>Flyway — migrações versionadas</h3>
+      <p>
+        O <strong>Flyway</strong> aplica scripts SQL em ordem (V1, V2, V3...) automaticamente na inicialização da aplicação. Cada seção do curso adicionou uma migração:
+      </p>
+
+      <table class="compare-table">
+        <thead>
+          <tr><th>Migration</th><th>O que cria</th><th>Seção</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>V1__init.sql</code></td><td>Extensão <code>vector</code> no PostgreSQL</td><td>3</td></tr>
+          <tr><td><code>V2__conversations.sql</code></td><td>Tabelas <code>conversations</code> e <code>chat_messages</code></td><td>1–2</td></tr>
+          <tr><td><code>V3__persona.sql</code></td><td>Tabela <code>user_persona</code> (chave/valor)</td><td>4</td></tr>
+          <tr><td><code>V4__episodic_summary.sql</code></td><td>Tabela <code>conversation_summary</code> com <code>VECTOR(768)</code></td><td>5</td></tr>
+          <tr><td><code>V5__semantic_memory.sql</code></td><td>Tabela <code>semantic_memory</code> com <code>VECTOR(768)</code></td><td>6</td></tr>
+        </tbody>
+      </table>
+
+      <details>
+        <summary>Ver V1__init.sql e V3__persona.sql</summary>
+        <pre><code class="language-sql">-- V1: habilita a extensão pgvector
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- V3: perfil do usuário como pares chave/valor
+-- PRIMARY KEY composta: cada usuário pode ter múltiplos atributos
+CREATE TABLE user_persona (
+    user_id    VARCHAR(100),
+    key        VARCHAR(100),
+    value      TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, key)
+);</code></pre>
+      </details>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Seção 4
+    ══════════════════════════════════════════ -->
+    <section id="secao-4">
+      <span class="section-badge">Seção 4</span>
+      <h2>Persona Memory</h2>
+      <p class="lead">
+        A Persona Memory captura as características <em>estáveis</em> do usuário — preferências, perfil, contexto pessoal — e as injeta em toda nova conversa, mesmo dias depois.
+      </p>
+
+      <h3>Como funciona</h3>
+      <p>
+        Após cada conversa, o LLM analisa as mensagens do usuário e extrai atributos de perfil em JSON. Esses atributos são salvos como pares <code>chave: valor</code> na tabela <code>user_persona</code>. Exemplos:
+      </p>
+      <ul>
+        <li><code>idioma: pt-BR</code></li>
+        <li><code>dieta: vegetariana</code></li>
+        <li><code>estilo_viagem: econômico</code></li>
+        <li><code>cidade: São Paulo</code></li>
+      </ul>
+
+      <div class="diagram">
+        <div class="diagram-title">Fluxo completo da Persona Memory</div>
+        <div class="flow">
+          <div class="flow-box dark">Conversa termina</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">PersonaExtractionService</div>
+          <div class="flow-label">pergunta ao LLM: "quais são as características estáveis deste usuário?"</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box" style="font-size:13px; font-family:monospace;">{ "idioma": "pt-BR", "dieta": "vegetariana" }</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box green">Salva / atualiza em user_persona</div>
+          <hr class="flow-sep">
+          <div class="flow-label">Na próxima conversa:</div>
+          <div class="flow-box accent">PersonaAdvisor (ordem 0)</div>
+          <div class="flow-label">lê user_persona → formata como lista → injeta em context["persona"]</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box dark">FinalPromptAdvisor monta o system prompt</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Detalhe importante:</strong> o PersonaAdvisor <em>não</em> modifica o prompt diretamente. Ele apenas coloca os dados no "contexto" da cadeia de advisors (um mapa key/value que passa entre eles). É o FinalPromptAdvisor, com ordem 999, que finalmente constrói o system prompt unificado com tudo.
+      </div>
+
+      <details>
+        <summary>Ver código real — PersonaExtractionService.java</summary>
+        <pre><code class="language-java">public Map&lt;String, String&gt; extract(List&lt;ChatMessage&gt; messages) {
+    String text = messages.stream()
+            .map(m -&gt; m.getRole() + ": " + m.getContent())
+            .collect(Collectors.joining("\n"));
+
+    String prompt = """
+            Extract ONLY long-term user preferences and personal attributes.
+
+            ONLY extract stable traits such as:
+             - diet (vegetarian, vegan, etc.)
+             - travel style (budget, luxury, comfortable)
+             - city, country, language preference
+
+             DO NOT extract user requests or temporary intents.
+             Return ONLY valid JSON (key-value string pairs).
+             If nothing relevant found, return {}.
+
+             Conversation:
+            """ + text;
+
+    // Spring AI infere o tipo Map&lt;String,String&gt; e faz o parse do JSON automaticamente
+    return chatClient.prompt()
+            .user(prompt)
+            .call()
+            .entity(new ParameterizedTypeReference&lt;Map&lt;String, String&gt;&gt;() {});
+}</code></pre>
+      </details>
+
+      <details>
+        <summary>Ver código real — PersonaAdvisor.java</summary>
+        <pre><code class="language-java">@Override
+public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+    String userId = (String) request.context().get("userId");
+    if (userId == null) return chain.nextCall(request);
+
+    Map&lt;String, String&gt; persona = personaService.get(userId);
+    if (persona.isEmpty()) return chain.nextCall(request);
+
+    String personaText = persona.entrySet().stream()
+            .map(e -&gt; "- " + e.getKey() + ": " + e.getValue())
+            .collect(Collectors.joining("\n"));
+
+    // Injeta no contexto — não modifica o prompt
+    return chain.nextCall(request.mutate()
+            .context("persona", personaText)
+            .build());
+}
+
+@Override public int getOrder() { return 0; }  // primeiro na cadeia</code></pre>
+      </details>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Seção 5
+    ══════════════════════════════════════════ -->
+    <section id="secao-5">
+      <span class="section-badge">Seção 5</span>
+      <h2>Episodic Memory</h2>
+      <p class="lead">
+        A Episodic Memory guarda resumos de conversas passadas e os recupera por similaridade semântica. O agente "se lembra" de episódios relevantes para o que está sendo discutido agora.
+      </p>
+
+      <h3>A diferença para a Persona Memory</h3>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Tipo</th><th>Formato</th><th>Exemplo</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Persona</strong></td>
+            <td>Chave/valor</td>
+            <td><code>dieta: vegetariana</code> — atemporal, estável</td>
+          </tr>
+          <tr>
+            <td><strong>Episódica</strong></td>
+            <td>Narrativa (parágrafo)</td>
+            <td>"Em junho, o usuário planejou uma viagem ao Japão com budget de R$15k por 10 dias"</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Como funciona</h3>
+      <p>
+        Ao final de cada conversa, o LLM gera um <strong>resumo narrativo</strong>. Esse resumo é convertido em embedding (768 dimensões) e salvo com uma coluna <code>VECTOR(768)</code>. Na próxima conversa, o <strong>SummaryAdvisor</strong> gera o embedding da pergunta atual e busca os 3 resumos mais semanticamente próximos via pgvector.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Fluxo da Episodic Memory</div>
+        <div class="flow">
+          <div class="flow-box dark">Conversa termina</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">SummaryExtractionService</div>
+          <div class="flow-label">pergunta ao LLM: "resuma o que foi discutido nesta conversa"</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box" style="font-size:13px;">"O usuário planejou viagem ao Japão, 10 dias, R$15k..."</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">Ollama (nomic-embed-text)</div>
+          <div class="flow-label">texto → vetor de 768 números</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box green">Salva em conversation_summary com VECTOR(768)</div>
+          <hr class="flow-sep">
+          <div class="flow-label">Na próxima conversa:</div>
+          <div class="flow-box dark">Usuário pergunta: "tem sugestão de roteiro de 10 dias?"</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">SummaryAdvisor (ordem 1)</div>
+          <div class="flow-label">embedding da pergunta → pgvector ORDER BY &lt;-&gt; LIMIT 3</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box green">Injeta resumos relevantes em context["episodic"]</div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Ver código real — EpisodicMemoryService.java</summary>
+        <pre><code class="language-java">public void save(UUID conversationId, String userId, String summary) {
+    float[] embedding = embeddingModel.embed(summary);
+
+    // JPA não atualiza colunas VECTOR diretamente — deletamos e inserimos
+    jdbcTemplate.update(
+        "DELETE FROM conversation_summary WHERE conversation_id = ?",
+        conversationId
+    );
+
+    repo.save(ConversationSummary.builder()
+            .conversationId(conversationId)
+            .userId(userId)
+            .summary(summary)
+            .embedding(embedding)
+            .createdAt(LocalDateTime.now())
+            .build());
+}</code></pre>
+      </details>
+
+      <details>
+        <summary>Ver código real — busca por similaridade (ConversationSummaryRepository)</summary>
+        <pre><code class="language-java">@Query(value = """
+    SELECT conversation_id, user_id, summary
+    FROM conversation_summary
+    WHERE user_id = :userId
+    ORDER BY embedding &lt;-&gt; :embedding::vector
+    LIMIT 3
+    """, nativeQuery = true)
+List&lt;Object[]&gt; findTopSimilar(
+    @Param("userId") String userId,
+    @Param("embedding") float[] embedding
+);</code></pre>
+      </details>
+
+      <div class="callout tip">
+        <strong>O operador <code>&lt;-&gt;</code>:</strong> operador de distância cosseno do pgvector. Quanto menor o valor, mais próximos semanticamente os dois vetores são. O <code>ORDER BY ... LIMIT 3</code> recupera apenas as 3 memórias mais relevantes — sem sobrecarregar o prompt com histórico inteiro.
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Seção 6
+    ══════════════════════════════════════════ -->
+    <section id="secao-6">
+      <span class="section-badge">Seção 6</span>
+      <h2>Semantic Memory</h2>
+      <p class="lead">
+        A Semantic Memory captura fatos atômicos e objetivos aprendidos ao longo do tempo. Diferente da memória episódica — que guarda experiências narrativas — esta guarda afirmações isoladas.
+      </p>
+
+      <h3>Episódica vs. Semântica — a distinção prática</h3>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Tipo</th><th>Exemplo</th><th>Natureza</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Episódica</strong></td>
+            <td>"Em junho planejou viagem ao Japão com budget R$15k"</td>
+            <td>Contextual, temporal, narrativo</td>
+          </tr>
+          <tr>
+            <td><strong>Semântica</strong></td>
+            <td>"Usa IntelliJ IDEA" · "Prefere Kotlin" · "Mora em SP"</td>
+            <td>Atemporal, factual, atômico</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        A memória semântica é extraída como uma <strong>lista de afirmações curtas</strong>. Cada afirmação recebe seu próprio embedding e é armazenada separadamente — o que permite busca granular: se o usuário pergunta sobre IDEs, recuperamos fatos sobre ferramentas, não o histórico inteiro de conversas.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Schema — tabelas com colunas vetoriais</div>
+        <div class="db-grid">
+          <div class="db-table">
+            <div class="db-table-header">conversation_summary</div>
+            <div class="db-table-body">
+              <div class="db-col"><span class="col-name">conversation_id</span><span class="col-type">UUID</span><span class="col-pk">PK</span></div>
+              <div class="db-col"><span class="col-name">user_id</span><span class="col-type">VARCHAR</span></div>
+              <div class="db-col"><span class="col-name">summary</span><span class="col-type">TEXT</span></div>
+              <div class="db-col"><span class="col-name col-vec">embedding</span><span class="col-vec">VECTOR(768)</span></div>
+              <div class="db-col"><span class="col-name">created_at</span><span class="col-type">TIMESTAMP</span></div>
+            </div>
+          </div>
+          <div class="db-table">
+            <div class="db-table-header">semantic_memory</div>
+            <div class="db-table-body">
+              <div class="db-col"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-pk">PK</span></div>
+              <div class="db-col"><span class="col-name">user_id</span><span class="col-type">VARCHAR</span></div>
+              <div class="db-col"><span class="col-name">statement</span><span class="col-type">TEXT</span></div>
+              <div class="db-col"><span class="col-name col-vec">embedding</span><span class="col-vec">VECTOR(768)</span></div>
+              <div class="db-col"><span class="col-name">created_at</span><span class="col-type">TIMESTAMP</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Ver código real — SemanticFactAdvisor.java</summary>
+        <pre><code class="language-java">@Override
+public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+    String userId = (String) request.context().get("userId");
+    String query  = request.prompt().getUserMessage().getText();
+
+    // Embedding da pergunta atual
+    float[] queryEmbedding = embeddingModel.embed(query);
+
+    // Busca os 5 fatos mais semanticamente próximos
+    List&lt;String&gt; facts = semanticService.findRelevantFacts(userId, queryEmbedding);
+    if (facts.isEmpty()) return chain.nextCall(request);
+
+    return chain.nextCall(request.mutate()
+            .context("semantic", String.join("\n", facts))
+            .build());
+}
+
+@Override public int getOrder() { return 2; }  // terceiro na cadeia</code></pre>
+      </details>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Seção 7
+    ══════════════════════════════════════════ -->
+    <section id="secao-7">
+      <span class="section-badge">Seção 7</span>
+      <h2>O Pipeline Completo</h2>
+      <p class="lead">
+        A seção 7 orquestra tudo: o pipeline de advisors que monta o prompt com memória, e o worker assíncrono que atualiza as três memórias depois que o usuário já recebeu a resposta.
+      </p>
+
+      <h3>O Advisor Pipeline</h3>
+      <p>
+        Um <strong>CallAdvisor</strong> no Spring AI intercepta a chamada ao LLM. Cada advisor lê o request, pode modificá-lo, e então chama o próximo na cadeia. A ordem é definida pelo método <code>getOrder()</code>.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Cadeia de advisors — ordem de execução</div>
+        <div class="advisor-chain">
+
+          <div class="advisor-step">
+            <div class="advisor-step-left">
+              <div class="advisor-order">0</div>
+              <div class="advisor-line"></div>
+            </div>
+            <div style="flex:1;">
+              <div class="advisor-content">
+                <div class="advisor-name">PersonaAdvisor</div>
+                <div class="advisor-desc">Lê <code>user_persona</code> → formata como texto → injeta em <code>context["persona"]</code></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="advisor-step">
+            <div class="advisor-step-left">
+              <div class="advisor-order">1</div>
+              <div class="advisor-line"></div>
+            </div>
+            <div style="flex:1;">
+              <div class="advisor-content">
+                <div class="advisor-name">SummaryAdvisor</div>
+                <div class="advisor-desc">Embedding da pergunta → pgvector → top 3 resumos episódicos → injeta em <code>context["episodic"]</code></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="advisor-step">
+            <div class="advisor-step-left">
+              <div class="advisor-order">2</div>
+              <div class="advisor-line"></div>
+            </div>
+            <div style="flex:1;">
+              <div class="advisor-content">
+                <div class="advisor-name">SemanticFactAdvisor</div>
+                <div class="advisor-desc">Embedding da pergunta → pgvector → top 5 fatos semânticos → injeta em <code>context["semantic"]</code></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="advisor-step">
+            <div class="advisor-step-left">
+              <div class="advisor-order" style="background:#10b981;">999</div>
+            </div>
+            <div style="flex:1;">
+              <div class="advisor-content" style="border-color:#10b981; background:rgba(16,185,129,.05);">
+                <div class="advisor-name">FinalPromptAdvisor</div>
+                <div class="advisor-desc">Lê <code>persona</code> + <code>episodic</code> + <code>semantic</code> do contexto → constrói o system prompt → chama <code>augmentSystemMessage()</code></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <details>
+        <summary>Ver código real — FinalPromptAdvisor.java</summary>
+        <pre><code class="language-java">@Override
+public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+    String persona  = (String) request.context().getOrDefault("persona",  "");
+    String semantic = (String) request.context().getOrDefault("semantic", "");
+    String episodic = (String) request.context().getOrDefault("episodic", "");
+
+    StringBuilder system = new StringBuilder();
+
+    if (!persona.isBlank())
+        system.append("You MUST follow these user profile constraints:\n")
+              .append(persona).append("\n\n");
+
+    if (!semantic.isBlank())
+        system.append("User preferences learned over time:\n")
+              .append(semantic).append("\n\n");
+
+    if (!episodic.isBlank())
+        system.append("Relevant past experiences:\n")
+              .append(episodic).append("\n\n");
+
+    system.append("Be consistent with user preferences.");
+
+    // augmentSystemMessage adiciona ao system prompt sem sobrescrever
+    var newRequest = request.mutate()
+            .prompt(request.prompt().augmentSystemMessage(system.toString()))
+            .build();
+
+    return chain.nextCall(newRequest);
+}
+
+@Override public int getOrder() { return 999; }  // sempre o último</code></pre>
+      </details>
+
+      <h3>O MemoryWorker — atualização assíncrona</h3>
+      <p>
+        Atualizar as três memórias (chamar o LLM três vezes para extrações, gerar embeddings, salvar em banco) leva tempo. Se isso bloqueasse o response, o usuário esperaria vários segundos extras.
+      </p>
+      <p>
+        A solução: <strong>Spring Events + @Async</strong>. Após salvar a resposta, o <code>ChatService</code> publica um <code>ChatCompletedEvent</code>. O <code>MemoryWorker</code> escuta esse evento e processa em background — sem bloquear o HTTP response.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Fluxo completo — o que é síncrono e o que é assíncrono</div>
+        <div class="flow">
+          <div class="flow-box dark">POST /api/chat</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">Advisor pipeline → DeepSeek API</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box green">Salva resposta → retorna ao usuário ✓ (fim do request HTTP)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box" style="border-style:dashed; font-size:13px;">publica ChatCompletedEvent</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">MemoryWorker @Async @EventListener (thread separada)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-branch">
+            <div class="flow-branch-col">
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box" style="font-size:12px; min-width:150px;">PersonaExtraction<br>→ user_persona</div>
+            </div>
+            <div class="flow-branch-col">
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box" style="font-size:12px; min-width:150px;">SummaryExtraction<br>→ conv_summary</div>
+            </div>
+            <div class="flow-branch-col">
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box" style="font-size:12px; min-width:150px;">SemanticExtraction<br>→ semantic_memory</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Ver código real — MemoryWorker.java</summary>
+        <pre><code class="language-java">@Component
+@RequiredArgsConstructor
+class MemoryWorker {
+
+    @Async         // roda em thread separada, sem bloquear o caller
+    @EventListener // dispara quando ChatService publica ChatCompletedEvent
+    public void handle(ChatCompletedEvent event) {
+        UUID conversationId = event.getConversationId();
+        String userId = event.getUserId();
+
+        List&lt;ChatMessage&gt; allMessages =
+                chatMessageRepository.findByConversationIdOrderByCreatedAtAsc(conversationId);
+
+        if (!allMessages.isEmpty()) {
+            List&lt;ChatMessage&gt; userMessages = allMessages.stream()
+                    .filter(m -&gt; "USER".equals(m.getRole()))
+                    .toList();
+
+            // 1. Persona
+            Map&lt;String, String&gt; personaData = personaExtractionService.extract(userMessages);
+            personaService.save(userId, personaData);
+
+            // 2. Episódica: resume a conversa completa (usuário + assistente)
+            String summary = summaryExtractionService.summarize(allMessages);
+            episodicMemoryService.save(conversationId, userId, summary);
+
+            // 3. Semântica: extrai fatos atômicos das mensagens do usuário
+            List&lt;String&gt; facts = semanticExtractionService.extractFacts(userMessages);
+            semanticMemoryService.save(userId, facts);
+        }
+    }
+}</code></pre>
+      </details>
+
+      <div class="callout tip">
+        <strong>Por que @EnableAsync é necessário?</strong> O Spring não ativa o processamento assíncrono por padrão. A classe <code>AsyncConfig</code> anotada com <code>@Configuration @EnableAsync</code> habilita esse comportamento. Sem ela, o <code>@Async</code> é ignorado e o MemoryWorker roda de forma síncrona, bloqueando o response.
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Escolhas técnicas
+    ══════════════════════════════════════════ -->
+    <section id="escolhas">
+      <span class="section-badge">Referência</span>
+      <h2>Escolhas técnicas</h2>
+      <p class="lead">Um resumo das decisões de stack e os motivos por trás de cada uma.</p>
+
+      <div class="tech-stack">
+        <div class="tech-card">
+          <div class="tc-name">DeepSeek</div>
+          <div class="tc-role">LLM de chat</div>
+          <div class="tc-desc">API OpenAI-compatível: trocar de <code>api.openai.com</code> para <code>api.deepseek.com</code> é apenas uma linha no <code>application.yaml</code>. Custo muito menor que GPT-4, qualidade comparável para extração e sumarização.</div>
+        </div>
+        <div class="tech-card">
+          <div class="tc-name">Ollama</div>
+          <div class="tc-role">Embeddings (local)</div>
+          <div class="tc-desc">Roda localmente, totalmente gratuito. Expõe a mesma API do OpenAI em <code>localhost:11434</code>. Sem latência de rede extra, sem custo por token de embedding.</div>
+        </div>
+        <div class="tech-card">
+          <div class="tc-name">nomic-embed-text</div>
+          <div class="tc-role">Modelo de embedding</div>
+          <div class="tc-desc">768 dimensões (vs. 1536 do ada-002). Menor footprint, alta qualidade semântica em português e inglês. Roda no Ollama sem GPU dedicada.</div>
+        </div>
+        <div class="tech-card">
+          <div class="tc-name">pgvector</div>
+          <div class="tc-role">Vector database</div>
+          <div class="tc-desc">Extensão do PostgreSQL. Elimina a necessidade de um serviço dedicado (Pinecone, Weaviate, Qdrant). Para POC e projetos de médio porte, é mais que suficiente.</div>
+        </div>
+        <div class="tech-card">
+          <div class="tc-name">Spring AI 1.0.0</div>
+          <div class="tc-role">AI Client</div>
+          <div class="tc-desc">Abstração sobre múltiplos LLMs com advisor pipeline e embedding models integrados. O <code>CallAdvisor</code> é a peça central da arquitetura de memória deste projeto.</div>
+        </div>
+        <div class="tech-card">
+          <div class="tc-name">Flyway</div>
+          <div class="tc-role">Database migrations</div>
+          <div class="tc-desc">Schema versionado em SQL puro. Cada seção do curso adicionou uma migration — rastreável, reproduzível, e necessário para colunas <code>VECTOR</code> que JPA não suporta nativamente.</div>
+        </div>
+      </div>
+
+      <h3>Por que o design com contexto compartilhado entre advisors?</h3>
+      <p>
+        Cada advisor injeta dados no <code>context</code> (um mapa key/value que trafega entre eles) sem saber o que os outros fazem. O FinalPromptAdvisor lê tudo ao final. Esse design permite:
+      </p>
+      <ul>
+        <li><strong>Adicionar novos tipos de memória</strong> sem modificar advisors existentes</li>
+        <li><strong>Desabilitar seletivamente</strong> um advisor sem quebrar os outros</li>
+        <li><strong>Testar cada advisor de forma independente</strong> — responsabilidade única</li>
+      </ul>
+
+      <p>
+        Para adicionar um <strong>LanguageAdvisor</strong> que detecta o idioma preferido, por exemplo: basta criar um novo <code>CallAdvisor</code> que injeta <code>context["language"]</code> e incluir esse campo no FinalPromptAdvisor. O restante do código não muda.
+      </p>
+
+      <div class="callout">
+        <strong>Repositório:</strong>
+        <a href="https://github.com/RogerioProgramador/poc_agent_memory" target="_blank" style="color: var(--accent);">
+          github.com/RogerioProgramador/poc_agent_memory
+        </a>
+        — Spring Boot 3.3.5, Spring AI 1.0.0, Java 17, PostgreSQL 16 + pgvector, DeepSeek, Ollama.
+      </div>
+    </section>
+
+    <footer>
+      poc_agent_memory · Spring Boot + Spring AI · DeepSeek + Ollama + pgvector
+    </footer>
+  </main>
+</div>
+
+<script>
+  hljs.highlightAll();
+
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks  = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
