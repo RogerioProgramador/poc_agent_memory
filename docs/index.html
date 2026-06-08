@@ -329,8 +329,8 @@
     <a class="nav-link" href="#secao-4">Seção 4 · Persona Memory</a>
     <a class="nav-link" href="#secao-5">Seção 5 · Episodic Memory</a>
     <a class="nav-link" href="#secao-6">Seção 6 · Semantic Memory</a>
-    <a class="nav-link" href="#ciclo-vida">Ciclo de vida</a>
     <a class="nav-link" href="#secao-7">Seção 7 · Pipeline Completo</a>
+    <a class="nav-link" href="#ciclo-vida">Ciclo de vida</a>
 
     <div class="nav-label">Referência</div>
     <a class="nav-link" href="#escolhas">Escolhas técnicas</a>
@@ -972,87 +972,6 @@ public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain
 
 
     <!-- ══════════════════════════════════════════
-         SEÇÃO: Ciclo de vida da informação
-    ══════════════════════════════════════════ -->
-    <section id="ciclo-vida">
-      <span class="section-badge">Conceito-chave</span>
-      <h2>Ciclo de vida da informação</h2>
-      <p class="lead">
-        A parte mais interessante da arquitetura: como uma única mensagem do usuário alimenta múltiplos tipos de memória ao mesmo tempo — cada um capturando uma dimensão diferente da informação.
-      </p>
-
-      <p>
-        Exemplo concreto: o usuário escreve <strong>"Eu gosto de Kotlin"</strong>. O que acontece com essa informação?
-      </p>
-
-      <div class="diagram">
-        <div class="diagram-title">Ciclo completo de uma informação — "Eu gosto de Kotlin"</div>
-        <div class="flow">
-
-          <div class="flow-box dark" style="font-style:italic;">"Eu gosto de Kotlin"</div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-box">Salvo em <code>chat_messages</code> (role: USER)</div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-box green">Resposta enviada ao usuário ✓</div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-box" style="border-style:dashed; font-size:13px;">ChatCompletedEvent → MemoryWorker (@Async)</div>
-          <div class="flow-arrow">↓</div>
-
-          <div class="flow-branch" style="width:100%; align-items:flex-start;">
-
-            <div class="flow-branch-col" style="flex:1;">
-              <div class="flow-arrow">↓</div>
-              <div class="flow-box accent" style="font-size:13px; min-width:0; width:100%;">SummaryExtraction</div>
-              <div class="flow-label">LLM resume a conversa<br>"usuário expressou preferência por Kotlin"</div>
-              <div class="flow-arrow">↓</div>
-              <div class="flow-box" style="font-size:12px; min-width:0; width:100%;">embedding do resumo → VECTOR(768)</div>
-              <div class="flow-arrow">↓</div>
-              <div class="flow-box green" style="font-size:12px; min-width:0; width:100%;">→ conversation_summary</div>
-            </div>
-
-            <div style="width:1px; background:var(--border); margin:0 20px; align-self:stretch;"></div>
-
-            <div class="flow-branch-col" style="flex:1;">
-              <div class="flow-arrow">↓</div>
-              <div class="flow-box accent" style="font-size:13px; min-width:0; width:100%;">SemanticExtraction</div>
-              <div class="flow-label">LLM extrai fato atômico:<br>"Prefere Kotlin a Java"</div>
-              <div class="flow-arrow">↓</div>
-              <div class="flow-box" style="font-size:12px; min-width:0; width:100%;">embedding do fato → VECTOR(768)</div>
-              <div class="flow-arrow">↓</div>
-              <div class="flow-box green" style="font-size:12px; min-width:0; width:100%;">→ semantic_memory</div>
-            </div>
-
-          </div>
-
-          <hr class="flow-sep" style="margin-top:20px;">
-          <div class="flow-label" style="font-size:13px; margin-bottom:10px;">Próxima conversa — dias depois</div>
-
-          <div class="flow-box dark" style="font-style:italic;">"Qual IDE você recomenda para JVM?"</div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-box accent">SemanticFactAdvisor</div>
-          <div class="flow-label">embedding("IDE JVM") ≈ embedding("Prefere Kotlin") → similaridade alta</div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-box" style="font-size:13px;">Recupera: <em>"Prefere Kotlin a Java"</em></div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-box accent">FinalPromptAdvisor</div>
-          <div class="flow-label">injeta no system prompt: "User fact: Prefere Kotlin a Java"</div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-box green">DeepSeek responde considerando a preferência por Kotlin ✓</div>
-
-        </div>
-      </div>
-
-      <div class="callout">
-        <strong>A mesma mensagem alimenta dois tipos de memória:</strong> a memória episódica guarda o <em>contexto narrativo</em> da conversa (útil quando o assunto da próxima conversa é similar ao episódio inteiro), enquanto a memória semântica guarda o <em>fato isolado</em> (útil quando apenas aquele atributo específico é relevante).
-      </div>
-
-      <p>
-        Observe também que a PersonaExtraction roda em paralelo mas, para "Eu gosto de Kotlin", provavelmente não extrai nada — preferências de linguagem de programação não são atributos de perfil estáveis como idioma ou dieta. Cada extractor tem critérios diferentes sobre o que vale a pena guardar.
-      </p>
-    </section>
-
-
-    <!-- ══════════════════════════════════════════
          SEÇÃO: Seção 7
     ══════════════════════════════════════════ -->
     <section id="secao-7">
@@ -1263,6 +1182,87 @@ class MemoryWorker {
       <div class="callout tip">
         <strong>Por que @EnableAsync é necessário?</strong> O Spring não ativa o processamento assíncrono por padrão. A classe <code>AsyncConfig</code> anotada com <code>@Configuration @EnableAsync</code> habilita esse comportamento. Sem ela, o <code>@Async</code> é ignorado e o MemoryWorker roda de forma síncrona, bloqueando o response.
       </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════
+         SEÇÃO: Ciclo de vida da informação
+    ══════════════════════════════════════════ -->
+    <section id="ciclo-vida">
+      <span class="section-badge">Conceito-chave</span>
+      <h2>Ciclo de vida da informação</h2>
+      <p class="lead">
+        A parte mais interessante da arquitetura: como uma única mensagem do usuário alimenta múltiplos tipos de memória ao mesmo tempo — cada um capturando uma dimensão diferente da informação.
+      </p>
+
+      <p>
+        Exemplo concreto: o usuário escreve <strong>"Eu gosto de Kotlin"</strong>. O que acontece com essa informação?
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Ciclo completo de uma informação — "Eu gosto de Kotlin"</div>
+        <div class="flow">
+
+          <div class="flow-box dark" style="font-style:italic;">"Eu gosto de Kotlin"</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box">Salvo em <code>chat_messages</code> (role: USER)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box green">Resposta enviada ao usuário ✓</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box" style="border-style:dashed; font-size:13px;">ChatCompletedEvent → MemoryWorker (@Async)</div>
+          <div class="flow-arrow">↓</div>
+
+          <div class="flow-branch" style="width:100%; align-items:flex-start;">
+
+            <div class="flow-branch-col" style="flex:1;">
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box accent" style="font-size:13px; min-width:0; width:100%;">SummaryExtraction</div>
+              <div class="flow-label">LLM resume a conversa<br>"usuário expressou preferência por Kotlin"</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box" style="font-size:12px; min-width:0; width:100%;">embedding do resumo → VECTOR(768)</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box green" style="font-size:12px; min-width:0; width:100%;">→ conversation_summary</div>
+            </div>
+
+            <div style="width:1px; background:var(--border); margin:0 20px; align-self:stretch;"></div>
+
+            <div class="flow-branch-col" style="flex:1;">
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box accent" style="font-size:13px; min-width:0; width:100%;">SemanticExtraction</div>
+              <div class="flow-label">LLM extrai fato atômico:<br>"Prefere Kotlin a Java"</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box" style="font-size:12px; min-width:0; width:100%;">embedding do fato → VECTOR(768)</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-box green" style="font-size:12px; min-width:0; width:100%;">→ semantic_memory</div>
+            </div>
+
+          </div>
+
+          <hr class="flow-sep" style="margin-top:20px;">
+          <div class="flow-label" style="font-size:13px; margin-bottom:10px;">Próxima conversa — dias depois</div>
+
+          <div class="flow-box dark" style="font-style:italic;">"Qual IDE você recomenda para JVM?"</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">SemanticFactAdvisor</div>
+          <div class="flow-label">embedding("IDE JVM") ≈ embedding("Prefere Kotlin") → similaridade alta</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box" style="font-size:13px;">Recupera: <em>"Prefere Kotlin a Java"</em></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box accent">FinalPromptAdvisor</div>
+          <div class="flow-label">injeta no system prompt: "User fact: Prefere Kotlin a Java"</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box green">DeepSeek responde considerando a preferência por Kotlin ✓</div>
+
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>A mesma mensagem alimenta dois tipos de memória:</strong> a memória episódica guarda o <em>contexto narrativo</em> da conversa (útil quando o assunto da próxima conversa é similar ao episódio inteiro), enquanto a memória semântica guarda o <em>fato isolado</em> (útil quando apenas aquele atributo específico é relevante).
+      </div>
+
+      <p>
+        Observe também que a PersonaExtraction roda em paralelo mas, para "Eu gosto de Kotlin", provavelmente não extrai nada — preferências de linguagem de programação não são atributos de perfil estáveis como idioma ou dieta. Cada extractor tem critérios diferentes sobre o que vale a pena guardar.
+      </p>
     </section>
 
 
